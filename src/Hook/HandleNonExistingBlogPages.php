@@ -48,7 +48,11 @@ class HandleNonExistingBlogPages implements BeforeDisplayNoArticleTextHook {
 					new ContentParseParams( $article->getPage() ),
 					$po
 				);
-				$article->getContext()->getOutput()->addParserOutput( $po );
+				$outputPage = $article->getContext()->getOutput();
+                $outputPage->addParserOutput(
+                    $po,
+                    \MediaWiki\Parser\ParserOptions::newFromContext( $outputPage->getContext() )
+                );
 				return false;
 			}
 			return false;
