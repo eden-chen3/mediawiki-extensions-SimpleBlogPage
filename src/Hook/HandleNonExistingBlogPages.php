@@ -7,8 +7,8 @@ use MediaWiki\Extension\SimpleBlogPage\BlogFactory;
 use MediaWiki\Extension\SimpleBlogPage\Content\BlogRootContent;
 use MediaWiki\Extension\SimpleBlogPage\ContentHandler\BlogRootHandler;
 use MediaWiki\Page\Hook\BeforeDisplayNoArticleTextHook;
-use MediaWiki\Parser\ParserOutput;
 use MediaWiki\Parser\ParserOptions;
+use MediaWiki\Parser\ParserOutput;
 
 class HandleNonExistingBlogPages implements BeforeDisplayNoArticleTextHook {
 
@@ -43,17 +43,15 @@ class HandleNonExistingBlogPages implements BeforeDisplayNoArticleTextHook {
 		if ( $isRoot ) {
 			$contentHandler = $article->getPage()->getContentHandler();
 			if ( $contentHandler instanceof BlogRootHandler ) {
+				$outputPage = $article->getContext()->getOutput();
+				$parserOptions = ParserOptions::newFromContext( $outputPage->getContext() );
 				$po = new ParserOutput();
 				$contentHandler->fillParserOutputInternal(
 					new BlogRootContent( '' ),
-					new ContentParseParams( $article->getPage() ),
+					new ContentParseParams( $article->getPage(), null, $parserOptions ),
 					$po
 				);
-				$outputPage = $article->getContext()->getOutput();
-                $outputPage->addParserOutput(
-                    $po,
-                    ParserOptions::newFromContext( $outputPage->getContext() )
-                );
+				$outputPage->addParserOutput( $po, $parserOptions );
 				return false;
 			}
 			return false;
