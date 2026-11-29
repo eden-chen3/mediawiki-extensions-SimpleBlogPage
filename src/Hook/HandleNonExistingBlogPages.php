@@ -10,55 +10,52 @@ use MediaWiki\Page\Hook\BeforeDisplayNoArticleTextHook;
 use MediaWiki\Parser\ParserOptions;
 use MediaWiki\Parser\ParserOutput;
 
-class HandleNonExistingBlogPages implements BeforeDisplayNoArticleTextHook
-{
+class HandleNonExistingBlogPages implements BeforeDisplayNoArticleTextHook {
 
-    /**
-     * @var BlogFactory
-     */
-    private $blogFactory;
+	/**
+	 * @var BlogFactory
+	 */
+	private $blogFactory;
 
-    /**
-     * @param BlogFactory $blogFactory
-     */
-    public function __construct( BlogFactory $blogFactory )
-    {
-        $this->blogFactory = $blogFactory;
-    }
+	/**
+	 * @param BlogFactory $blogFactory
+	 */
+	public function __construct( BlogFactory $blogFactory ) {
+		$this->blogFactory = $blogFactory;
+	}
 
-    /**
-     * @inheritDoc
-     */
-    public function onBeforeDisplayNoArticleText( $article )
-    {
-        if ($article->getPage()->getNamespace() !== NS_BLOG && $article->getPage()->getNamespace() !== NS_USER_BLOG
-        ) {
-            return true;
-        }
-        if (!$article->getContext()->getUser()->isAllowed('createblogpost') ) {
-            $article->getContext()->getOutput()->addWikiTextAsContent(
-                'simpleblogpage-no-blog-no-create'
-            );
-            return false;
-        }
-        $isRoot = !$article->getContext()->getTitle()->isSubpage();
-        if ($isRoot ) {
-            $contentHandler = $article->getPage()->getContentHandler();
-            if ($contentHandler instanceof BlogRootHandler ) {
-                $outputPage = $article->getContext()->getOutput();
-                $parserOptions = ParserOptions::newFromContext($outputPage->getContext());
-                $po = new ParserOutput();
-                $contentHandler->fillParserOutputInternal(
-                    new BlogRootContent(''),
-                    new ContentParseParams($article->getPage(), null, $parserOptions),
-                    $po
-                );
-                $outputPage->addParserOutput($po, $parserOptions);
-                return false;
-            }
-            return false;
-        }
+	/**
+	 * @inheritDoc
+	 */
+	public function onBeforeDisplayNoArticleText( $article ) {
+		if ( $article->getPage()->getNamespace() !== NS_BLOG && $article->getPage()->getNamespace() !== NS_USER_BLOG
+		) {
+			return true;
+		}
+		if ( !$article->getContext()->getUser()->isAllowed( 'createblogpost' ) ) {
+			$article->getContext()->getOutput()->addWikiTextAsContent(
+				'simpleblogpage-no-blog-no-create'
+			);
+			return false;
+		}
+		$isRoot = !$article->getContext()->getTitle()->isSubpage();
+		if ( $isRoot ) {
+			$contentHandler = $article->getPage()->getContentHandler();
+			if ( $contentHandler instanceof BlogRootHandler ) {
+				$outputPage = $article->getContext()->getOutput();
+				$parserOptions = ParserOptions::newFromContext( $outputPage->getContext() );
+				$po = new ParserOutput();
+				$contentHandler->fillParserOutputInternal(
+					new BlogRootContent( '' ),
+					new ContentParseParams( $article->getPage(), null, $parserOptions ),
+					$po
+				);
+				$outputPage->addParserOutput( $po, $parserOptions );
+				return false;
+			}
+			return false;
+		}
 
-        return true;
-    }
+		return true;
+	}
 }
