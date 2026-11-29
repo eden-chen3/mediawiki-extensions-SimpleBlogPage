@@ -8,6 +8,7 @@ use MediaWiki\Extension\SimpleBlogPage\Content\BlogRootContent;
 use MediaWiki\Extension\SimpleBlogPage\ContentHandler\BlogRootHandler;
 use MediaWiki\Page\Hook\BeforeDisplayNoArticleTextHook;
 use MediaWiki\Parser\ParserOutput;
+use MediaWiki\Parser\ParserOptions;
 
 class HandleNonExistingBlogPages implements BeforeDisplayNoArticleTextHook {
 
@@ -51,7 +52,7 @@ class HandleNonExistingBlogPages implements BeforeDisplayNoArticleTextHook {
 				$outputPage = $article->getContext()->getOutput();
                 $outputPage->addParserOutput(
                     $po,
-                    \MediaWiki\Parser\ParserOptions::newFromContext( $outputPage->getContext() )
+                    ParserOptions::newFromContext( $outputPage->getContext() )
                 );
 				return false;
 			}
